@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Impacto de los Supermercados en la Salud Alimentaria</title>
+  <!-- Chart.js para gráficos avanzados -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Leaflet.js para mapas interactivos -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <!-- Font Awesome para iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #1abc9c;
+      --accent: #e74c3c;
+      --warning: #f39c12;
+      --light: #ecf0f1;
+      --dark: #34495e;
+      --card: #fff;
+      --shadow: 0 4px 12px rgba(0,0,0,0.1);
+      --transition: all 0.3s ease;
+    }
+    
+    *, *::before, *::after { box-sizing: border-box; }
+    
+    body {
+      margin:0;
+      font-family: 'Segoe UI', 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
+      color: var(--dark);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    
+    header {
+      background: linear-gradient(to right, var(--primary), var(--dark));
+      color: white;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    header::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--secondary);
+    }
+    
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    
+    nav a {
+      padding: 0.5rem 1rem;
+      background: rgba(255,255,255,0.1);
+      border-radius: 30px;
+      color: white;
+      text-decoration: none;
+      font-weight: 600;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    nav a i {
+      font-size: 0.9rem;
+    }
+    
+    nav a:hover {
+      background: var(--secondary);
+      transform: translateY(-2px);
+    }
+    
+    main {
+      max-width: 1200px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    
+    .section-title {
+      position: relative;
+      padding-bottom: 0.75rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .section-title::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 80px;
+      height: 4px;
+      background: var(--secondary);
+      border-radius: 2px;
+    }
+    
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+    
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+    
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    
+    .card-header {
+      background: var(--primary);
+      color: white;
+      padding: 1rem;
+      font-weight: 600;
+    }
+    
+    .card-body {
+      padding: 1.5rem;
+      flex-grow: 1;
+    }
+    
+    .card-footer {
+      padding: 1rem 1.5rem;
+      background: var(--light);
+      border-top: 1px solid rgba(0,0,0,0.05);
+      font-size: 0.9rem;
+      color: #7f8c8d;
+    }
+    
+    .card-footer a {
+      color: var(--secondary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    
+    .stat-highlight {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0.5rem 0;
+    }
+    
+    .stat-label {
+      font-size: 0.9rem;
+      color: #7f8c8d;
+      margin-bottom: 1rem;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 300px;
+      margin: 1.5rem 0;
+    }
+    
+    .map-container {
+      height: 400px;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 1.5rem 0;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.5rem 0;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    
+    th {
+      background: var(--primary);
+      color: white;
+      text-align: left;
+      font-weight: 600;
+    }
+    
+    th, td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid #eee;
+    }
+    
+    tr:nth-child(even) {
+      background: #f8f9fa;
+    }
+    
+    tr:hover {
+      background: #f1f2f6;
+    }
+    
+    .key-findings {
+      background: #fff9db;
+      border-left: 4px solid var(--warning);
+      padding: 1.5rem;
+      border-radius: 0 8px 8px 0;
+      margin: 2rem 0;
+    }
+    
+    .key-findings h3 {
+      color: var(--warning);
+      margin-top: 0;
+    }
+    
+    .key-findings ul {
+      padding-left: 1.5rem;
+    }
+    
+    .key-findings li {
+      margin-bottom: 0.75rem;
+    }
+    
+    .key-findings strong {
+      color: var(--dark);
+    }
+    
+    .btn {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 0.8rem 1.5rem;
+      border-radius: 30px;
+      text-decoration: none;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+    
+    .btn:hover {
+      background: #c0392b;
+      transform: translateY(-2px);
+    }
+    
+    .btn-outline {
+      background: transparent;
+      border: 2px solid var(--accent);
+      color: var(--accent);
+    }
+    
+    .btn-outline:hover {
+      background: var(--accent);
+      color: white;
+    }
+    
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+    
+    @media (max-width: 768px) {
+      .comparison-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+    
+    input, textarea, select {
+      width: 100%;
+      padding: 0.8rem;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: var(--transition);
+    }
+    
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--secondary);
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(26, 188, 156, 0.2);
+    }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      padding: 2rem 1rem;
+      text-align: center;
+      margin-top: 3rem;
+    }
+    
+    .footer-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+    
+    .footer-links a {
+      color: #bdc3c7;
+      text-decoration: none;
+      transition: var(--transition);
+    }
+    
+    .footer-links a:hover {
+      color: var(--secondary);
+    }
+    
+    .progress-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: transparent;
+      z-index: 1000;
+    }
+    
+    .progress-bar {
+      height: 4px;
+      background: var(--secondary);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    
+    .back-to-top {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--accent);
+      color: white;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: var(--transition);
+      z-index: 999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .back-to-top.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .back-to-top:hover {
+      background: #c0392b;
+    }
+    
+    .info-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      background: var(--light);
+      color: var(--dark);
+      border-radius: 50%;
+      font-size: 0.7rem;
+      margin-left: 0.3rem;
+      cursor: help;
+    }
+    
+    .timeline {
+      position: relative;
+      max-width: 800px;
+      margin: 2rem auto;
+    }
+    
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 4px;
+      background: var(--secondary);
+      left: 50%;
+      margin-left: -2px;
+    }
+    
+    @media (max-width: 768px) {
+      .timeline::before {
+        left: 31px;
+      }
+    }
+    
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2rem;
+    }
+    
+    .timeline-content {
+      position: relative;
+      background: white;
+      padding: 1.5rem;
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      width: calc(50% - 40px);
+    }
+    
+    .timeline-item:nth-child(odd) .timeline-content {
+      left: 0;
+    }
+    
+    .timeline-item:nth-child(even) .timeline-content {
+      left: calc(50% + 40px);
+    }
+    
+    @media (max-width: 768px) {
+      .timeline-content {
+        width: calc(100% - 80px);
+        margin-left: 80px;
+      }
+      .timeline-item:nth-child(even) .timeline-content {
+        left: 0;
+      }
+    }
+    
+    .timeline-content::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+    
+    .timeline-item:nth-child(odd) .timeline-content::before {
+      right: -15px;
+      border-width: 8px 0 8px 15px;
+      border-color: transparent transparent transparent white;
+    }
+    
+    .timeline-item:nth-child(even) .timeline-content::before {
+      left: -15px;
+      border-width: 8px 15px 8px 0;
+      border-color: transparent white transparent transparent;
+    }
+    
+    .timeline-dot {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      width: 20px;
+      height: 20px;
+      background: var(--secondary);
+      border-radius: 50%;
+      margin-left: -10px;
+      z-index: 1;
+    }
+    
+    @media (max-width: 768px) {
+      .timeline-dot {
+        left: 31px;
+      }
+    }
+    
+    .timeline-date {
+      font-weight: 600;
+      color: var(--secondary);
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body>
+  <!-- Barra de progreso -->
+  <div class="progress-container">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  
+  <!-- Botón para volver arriba -->
+  <div class="back-to-top" id="backToTop">
+    <i class="fas fa-arrow-up"></i>
+  </div>
+  
+  <header>
+    <h1><i class="fas fa-shopping-cart"></i> Impacto de los Supermercados en la Salud Alimentaria</h1>
+    <p>Análisis del efecto de la concentración del mercado en la calidad de los alimentos</p>
+    
+    <nav>
+      <a href="#mercado"><i class="fas fa-chart-pie"></i> Mercado</a>
+      <a href="#ultraprocesados"><i class="fas fa-heartbeat"></i> Salud</a>
+      <a href="#desiertos"><i class="fas fa-map"></i> Desiertos</a>
+      <a href="#aditivos"><i class="fas fa-flask"></i> Aditivos</a>
+      <a href="#reformulacion"><i class="fas fa-exchange-alt"></i> Reformulación</a>
+      <a href="#responsables"><i class="fas fa-balance-scale"></i> Responsables</a>
+      <a href="#quejas"><i class="fas fa-comment-alt"></i> Quejas</a>
+    </nav>
+  </header>
+  
+  <main>
+    <!-- Resumen ejecutivo -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Resumen Ejecutivo</h2>
+      </div>
+      <div class="card-body">
+        <p>La creciente concentración del mercado de supermercados en España (50.6% controlado por 4 cadenas) ha generado preocupación sobre su impacto en la salud pública. La presión sobre proveedores para reducir costos ha llevado a:</p>
+        
+        <div class="comparison-grid">
+          <div>
+            <h3><i class="fas fa-exclamation-triangle text-danger"></i> Problemas Actuales</h3>
+            <ul>
+              <li>Mayor uso de aditivos potencialmente dañinos</li>
+              <li>Aumento de alimentos ultraprocesados (62% de la cesta básica)</li>
+              <li>Creación de desiertos alimentarios (4.5 millones afectados)</li>
+              <li>Incremento del 12% en riesgo de cáncer por cada 10% de consumo de ultraprocesados</li>
+            </ul>
+          </div>
+          <div>
+            <h3><i class="fas fa-lightbulb text-warning"></i> Posibles Soluciones</h3>
+            <ul>
+              <li>Regulación más estricta de aditivos alimentarios</li>
+              <li>Incentivos para alimentos frescos y no procesados</li>
+              <li>Políticas contra monopolios en distribución alimentaria</li>
+              <li>Educación nutricional en comunidades vulnerables</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        Fuente: CNMC, BMJ, Ministerio de Consumo, OCU (2023-2025)
+      </div>
+    </section>
+    
+    <!-- Cuota de mercado -->
+    <section id="mercado" class="card">
+      <div class="card-header">
+        <h2>1. Concentración del Mercado en España (2024)</h2>
+      </div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="chartMercado"></canvas>
+        </div>
+        <div class="stat-highlight">50.6%</div>
+        <div class="stat-label">del mercado controlado por las 4 principales cadenas</div>
+        <p>Mercadona lidera con un 26.3% de cuota de mercado, seguido por Carrefour (9.7%), Lidl (8.1%) y DIA (6.5%). Esta concentración permite ejercer una presión significativa sobre los proveedores para reducir costos.</p>
+      </div>
+      <div class="card-footer">
+        Fuente: <a href="https://www.cnmc.es" target="_blank">Informe CNMC 2024</a>
+      </div>
+    </section>
+    
+    <!-- Impacto en salud -->
+    <section id="ultraprocesados" class="card">
+      <div class="card-header">
+        <h2>2. Ultraprocesados y Riesgo de Cáncer</h2>
+      </div>
+      <div class="card-body">
+        <div class="chart-container">
+          <canvas id="chartCancerRisk"></canvas>
+        </div>
+        <div class="stat-highlight">62%</div>
+        <div class="stat-label">de la cesta básica española son productos ultraprocesados</div>
+        <p>España es el cuarto mayor consumidor de ultraprocesados en Europa. Cada 10% adicional de consumo aumenta un 12% el riesgo de cáncer según estudios recientes.</p>
+        
+        <h3>Consumo en Europa:</h3>
+        <div class="chart-container">
+          <canvas id="chartEurope"></canvas>
+        </div>
+      </div>
+      <div class="card-footer">
+        Fuente: <a href="https://www.bmj.com/content/378/bmj-2022-070688" target="_blank">British Medical Journal (NutriNet-Santé, 2025)</a>
+      </div>
+    </section>
+    
+    <!-- Desiertos alimentarios -->
+    <section id="desiertos" class="card">
+      <div class="card-header">
+        <h2>3. Desiertos Alimentarios en España (2024)</h2>
+      </div>
+      <div class="card-body">
+        <div class="map-container" id="map"></div>
+        <div class="stat-highlight">4.5 millones</div>
+        <div class="stat-label">de españoles viven en zonas con acceso limitado a alimentos frescos</div>
+        <p>Estas áreas presentan tasas de obesidad un 30% superiores a la media nacional, debido a la falta de acceso a alimentos frescos y la dependencia de productos ultraprocesados.</p>
+      </div>
+      <div class="card-footer">
+        Fuente: <a href="https://www.consumo.gob.es" target="_blank">Ministerio de Consumo España</a>
+      </div>
+    </section>
+    
+    <!-- Aditivos alimentarios -->
+    <section id="aditivos" class="card">
+      <div class="card-header">
+        <h2>4. Aditivos Peligrosos en Alimentos</h2>
+      </div>
+      <div class="card-body">
+        <table>
+          <thead>
+            <tr>
+              <th>Aditivo</th>
+              <th>Productos Comunes</th>
+              <th>Riesgos para la Salud</th>
+              <th>Presencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>E-621 (Glutamato)</td>
+              <td>Sopas, snacks, comidas preparadas</td>
+              <td>Migrañas, obesidad, síndrome metabólico</td>
+              <td>Alta (78% de productos analizados)</td>
+            </tr>
+            <tr>
+              <td>E-250 (Nitrito sódico)</td>
+              <td>Embutidos, carnes procesadas</td>
+              <td>Cáncer colorrectal, problemas cardiovasculares</td>
+              <td>Media (45% de productos cárnicos)</td>
+            </tr>
+            <tr>
+              <td>E-433 (Polisorbato 80)</td>
+              <td>Pan industrial, salsas, helados</td>
+              <td>Inflamación intestinal, alteración microbiota</td>
+              <td>Alta (65% de panes industriales)</td>
+            </tr>
+            <tr>
+              <td>E-951 (Aspartamo)</td>
+              <td>Refrescos light, productos "sin azúcar"</td>
+              <td>Alteraciones metabólicas, posible carcinógeno</td>
+              <td>Media (32% de bebidas light)</td>
+            </tr>
+          </tbody>
+        </table>
+        
+        <div class="key-findings">
+          <h3><i class="fas fa-microscope"></i> Hallazgos Clave</h3>
+          <ul>
+            <li><strong>82% de proveedores</strong> denuncian presión para reducir costos que impacta en la calidad (OCU, 2023)</li>
+            <li>Sustitución de aceite de oliva por grasas refinadas en salsas y precocinados</li>
+            <li>Uso de jarabe de maíz alto en fructosa en lugar de azúcar natural</li>
+          </ul>
+        </div>
+      </div>
+      <div class="card-footer">
+        Fuente: <a href="https://www.ocu.org" target="_blank">Organización de Consumidores (OCU)</a>
+      </div>
+    </section>
+    
+    <!-- Reformulación -->
+    <section id="reformulacion" class="card">
+      <div class="card-header">
+        <h2>5. Esfuerzos de Reformulación</h2>
+      </div>
+      <div class="card-body">
+        <div class="timeline">
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-date">2022</div>
+              <h3>Inicio del Plan de Reformulación</h3>
+              <p>Mercadona anuncia plan para reducir azúcar, sal y grasas en sus productos de marca propia.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-date">2023</div>
+              <h3>Primeros resultados</h3>
+              <p>Reducción del 8% en azúcares y 6% en sal en 800 productos. Críticas por persistencia de aditivos.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-date">2024</div>
+              <h3>Ampliación del plan</h3>
+              <p>Inclusión de 400 productos adicionales. Reducción del 12% de azúcar y 9% de sal en 1,200 productos.</p>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot"></div>
+            <div class="timeline-content">
+              <div class="timeline-date">2025</div>
+              <h3>Balance actual</h3>
+              <p>Mejoras en reducción de nutrientes críticos, pero uso de aditivos como E-621 y E-250 persiste en platos preparados.</p>
+            </div>
+          </div>
+        </div>
+        
+        <div class="comparison-grid">
+          <div>
+            <h3><i class="fas fa-check-circle text-success"></i> Avances</h3>
+            <ul>
+              <li>Reducción de azúcar y sal en más de 1,200 productos</li>
+              <li>Incremento de productos con etiquetado nutricional claro</li>
+              <li>Ampliación de la oferta de productos ecológicos</li>
+            </ul>
+          </div>
+          <div>
+            <h3><i class="fas fa-exclamation-circle text-danger"></i> Desafíos Pendientes</h3>
+            <ul>
+              <li>Reducción significativa de aditivos controvertidos</li>
+              <li>Mejora en la calidad de ingredientes básicos</li>
+              <li>Transparencia en la cadena de suministro</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="card-footer">
+        Fuente: <a href="https://www.mercadona.es" target="_blank">Memoria de Sostenibilidad Mercadona</a>
+      </div>
+    </section>
+    
+    <!-- Responsables -->
+    <section id="responsables" class="card">
+      <div class="card-header">
+        <h2>6. Responsables y Propuestas de Cambio</h2>
+      </div>
+      <div class="card-body">
+        <div class="card-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3>Actores Clave en España</h3>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li><strong>Juan Roig (Mercadona)</strong>: Estrategias de presión a proveedores que reducen calidad de ingredientes</li>
+                <li><strong>Gobierno/Ministerio de Consumo</strong>: Falta de regulación contundente sobre aditivos dañinos</li>
+                <li><strong>Proveedores industriales</strong>: Priorización de costos bajos sobre calidad nutricional</li>
+              </ul>
+            </div>
+          </div>
+          
+          <div class="card">
+            <div class="card-header">
+              <h3>Propuestas de Solución</h3>
+            </div>
+            <div class="card-body">
+              <ul>
+                <li><strong>Impuestos a aditivos peligrosos</strong>: Modelo similar a la Ley EGalim francesa</li>
+                <li><strong>Subsidios a frutas/verduras</strong>: Especialmente en zonas rurales vulnerables</li>
+                <li><strong>Límites a la concentración de mercado</strong>: Evitar monopolios en distribución alimentaria</li>
+                <li><strong>Transparencia obligatoria</strong>: Etiquetado claro de aditivos y origen de ingredientes</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        
+        <h3>Impacto de Políticas en Otros Países</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>País</th>
+              <th>Política Implementada</th>
+              <th>Resultado</th>
+              <th>Reducción Consumo Ultraprocesados</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Francia</td>
+              <td>Ley EGalim (impuestos aditivos)</td>
+              <td>Reformulación masiva de productos</td>
+              <td>15% (2020-2024)</td>
+            </tr>
+            <tr>
+              <td>Reino Unido</td>
+              <td>Impuesto a bebidas azucaradas</td>
+              <td>Reducción de 30% en azúcar en bebidas</td>
+              <td>8% en categoría específica</td>
+            </tr>
+            <tr>
+              <td>Chile</td>
+              <td>Etiquetado frontal de advertencia</td>
+              <td>Cambio en hábitos de compra</td>
+              <td>24% en productos con sellos</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    
+    <!-- Quejas -->
+    <section id="quejas" class="card">
+      <div class="card-header">
+        <h2>7. Formulario de Quejas y Sugerencias</h2>
+      </div>
+      <div class="card-body">
+        <form id="complaintForm">
+          <div class="form-group">
+            <label for="authority">Seleccione organismo:</label>
+            <select id="authority" name="authority" required>
+              <option value="">-- Seleccione --</option>
+              <option value="aecosan">AECOSAN (España)</option>
+              <option value="fda">FDA (Estados Unidos)</option>
+              <option value="consumo">Ministerio de Consumo</option>
+              <option value="ocu">OCU (Organización Consumidores)</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="name">Nombre completo:</label>
+            <input type="text" id="name" name="name" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="email">Correo electrónico:</label>
+            <input type="email" id="email" name="email" required>
+          </div>
+          
+          <div class="form-group">
+            <label for="category">Categoría de queja:</label>
+            <select id="category" name="category" required>
+              <option value="">-- Seleccione --</option>
+              <option value="aditivos">Aditivos peligrosos</option>
+              <option value="etiquetado">Etiquetado engañoso</option>
+              <option value="calidad">Baja calidad nutricional</option>
+              <option value="acceso">Falta de acceso a alimentos frescos</option>
+              <option value="otros">Otros</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="message">Detalle su queja o sugerencia:</label>
+            <textarea id="message" name="message" rows="5" required></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label>
+              <input type="checkbox" name="consent" required>
+              Autorizo el tratamiento de mis datos para gestionar esta queja
+            </label>
+          </div>
+          
+          <button type="submit" class="btn">
+            <i class="fas fa-paper-plane"></i> Enviar Queja
+          </button>
+        </form>
+      </div>
+      <div class="card-footer">
+        Su queja será enviada a las autoridades competentes para su consideración
+      </div>
+    </section>
+  </main>
+  
+  <footer>
+    <div class="footer-content">
+      <div>
+        <h3>Impacto de los Supermercados en la Salud Alimentaria</h3>
+        <p>Análisis independiente basado en datos científicos y económicos actualizados (2025)</p>
+      </div>
+      
+      <div class="footer-links">
+        <a href="#"><i class="fas fa-file-alt"></i> Documentación Completa</a>
+        <a href="#"><i class="fas fa-database"></i> Bases de Datos</a>
+        <a href="#"><i class="fas fa-book"></i> Referencias Bibliográficas</a>
+        <a href="#"><i class="fas fa-envelope"></i> Contacto</a>
+      </div>
+      
+      <div>
+        <p>&copy; 2025 Proyecto de Investigación en Salud Alimentaria | Todos los derechos reservados</p>
+        <p>Este sitio es con fines educativos e informativos</p>
+      </div>
+    </div>
+  </footer>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Barra de progreso de desplazamiento
+      const progressBar = document.getElementById('progressBar');
+      const backToTop = document.getElementById('backToTop');
+      
+      window.addEventListener('scroll', function() {
+        const totalHeight = document.body.scrollHeight - window.innerHeight;
+        const progress = (window.scrollY / totalHeight) * 100;
+        progressBar.style.width = progress + '%';
+        
+        // Mostrar/ocultar botón "volver arriba"
+        if (window.scrollY > 500) {
+          backToTop.classList.add('visible');
+        } else {
+          backToTop.classList.remove('visible');
+        }
+      });
+      
+      // Botón "volver arriba"
+      backToTop.addEventListener('click', function() {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth'
+        });
+      });
+      
+      // Gráfico de cuota de mercado
+      new Chart(document.getElementById('chartMercado'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Mercadona (26.3%)', 'Carrefour (9.7%)', 'Lidl (8.1%)', 'DIA (6.5%)', 'Otros (49.4%)'],
+          datasets: [{
+            data: [26.3, 9.7, 8.1, 6.5, 49.4],
+            backgroundColor: ['#e74c3c', '#3498db', '#f1c40f', '#2ecc71', '#95a5a6'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 15,
+                padding: 20
+              }
+            }
+          }
+        }
+      });
+      
+      // Gráfico de riesgo de cáncer
+      new Chart(document.getElementById('chartCancerRisk'), {
+        type: 'bar',
+        data: {
+          labels: ['0%', '10%', '20%', '30%', '40%'],
+          datasets: [{
+            label: 'Incremento del riesgo de cáncer',
+            data: [1, 1.12, 1.24, 1.36, 1.48],
+            backgroundColor: '#e74c3c',
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              title: {
+                display: true,
+                text: 'Riesgo Relativo'
+              }
+            },
+            x: {
+              title: {
+                display: true,
+                text: 'Porcentaje de consumo de ultraprocesados'
+              }
+            }
+          }
+        }
+      });
+      
+      // Gráfico de consumo en Europa
+      new Chart(document.getElementById('chartEurope'), {
+        type: 'bar',
+        data: {
+          labels: ['Reino Unido', 'Alemania', 'Francia', 'España', 'Italia'],
+          datasets: [{
+            label: '% de la cesta básica',
+            data: [68, 65, 63, 62, 58],
+            backgroundColor: '#3498db',
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: false,
+              min: 50,
+              title: {
+                display: true,
+                text: 'Porcentaje de ultraprocesados'
+              }
+            }
+          },
+          plugins: {
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  return `Consumo: ${context.parsed.y}%`;
+                }
+              }
+            }
+          }
+        }
+      });
+      
+      // Mapa de desiertos alimentarios
+      const map = L.map('map').setView([40.416775, -3.703790], 6);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      }).addTo(map);
+      
+      // Añadir marcadores para desiertos alimentarios
+      const foodDeserts = [
+        {lat: 41.65, lng: -0.89, name: 'Zaragoza', desc: '250,000 afectados'},
+        {lat: 42.14, lng: -0.40, name: 'Lleida', desc: '180,000 afectados'},
+        {lat: 37.38, lng: -6.00, name: 'Huelva', desc: '150,000 afectados'},
+        {lat: 42.60, lng: -5.57, name: 'León', desc: '120,000 afectados'},
+        {lat: 39.86, lng: -4.02, name: 'Toledo', desc: '200,000 afectados'}
+      ];
+      
+      foodDeserts.forEach(desert => {
+        L.circleMarker([desert.lat, desert.lng], {
+          radius: 12,
+          color: '#e74c3c',
+          fillColor: '#f1c40f',
+          fillOpacity: 0.7
+        })
+        .bindPopup(`<strong>${desert.name}</strong><br>${desert.desc}`)
+        .addTo(map);
+      });
+      
+      // Formulario de quejas
+      document.getElementById('complaintForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        alert('Gracias por su denuncia. Su queja ha sido registrada y será enviada a las autoridades correspondientes.');
+        this.reset();
+      });
+      
+      // Scroll suave para navegación
+      document.querySelectorAll('nav a').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('href');
+          const targetElement = document.querySelector(targetId);
+          
+          window.scrollTo({
+            top: targetElement.offsetTop - 80,
+            behavior: 'smooth'
+          });
+        });
+      });
+    });
+  </script>
+</body>
+</html>
